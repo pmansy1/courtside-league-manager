@@ -1,0 +1,110 @@
+' Drafted with Claude (Opus 5.5, via Claudian) from design decisions made by Patrick Manswell.
+' Courtside: draft ER diagram for an adult recreational basketball league.
+' Notation: crow's foot (information engineering); attribute marks R = required,
+' U = unique, P = plural. Composite attributes list their parts indented beneath them.
+@startuml er
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam entity {
+  BackgroundColor #FDFDFD
+  BorderColor #444444
+}
+
+' ---------- People ----------
+entity Person {
+  * person_id : int <<R,U>>
+  * name : composite <<R>>
+  \t first_name : text <<R>>
+  \t last_name : text <<R>>
+  * email : text <<R,U>>
+  phone : text <<P>>
+  * date_of_birth : date <<R>>
+}
+
+entity Player <<subtype of Person>> {
+  position : text <<P>>
+  skill_rating : int
+  height_in : int
+}
+
+entity Referee <<subtype of Person>> {
+  * certification_level : text <<R>>
+  * fee_per_game : decimal <<R>>
+}
+
+' ---------- League structure ----------
+entity Season {
+  * season_id : int <<R,U>>
+  * name : text <<R,U>>
+  * start_date : date <<R>>
+  * end_date : date <<R>>
+  * team_fee : decimal <<R>>
+}
+
+entity Division {
+  * division_id : int <<R,U>>
+  * name : text <<R>>
+  * skill_tier : text <<R>>
+}
+
+entity Team {
+  * team_id : int <<R,U>>
+  * name : text <<R>>
+  jersey_color : text
+}
+
+' ---------- Places ----------
+entity Venue {
+  * venue_id : int <<R,U>>
+  * name : text <<R,U>>
+  * address : composite <<R>>
+  \t street : text <<R>>
+  \t city : text <<R>>
+  \t state : text <<R>>
+  \t zip : text <<R>>
+}
+
+entity Court <<weak>> {
+  * court_number : int <<R>>
+  surface : text
+}
+
+' ---------- Games ----------
+entity Game {
+  * game_id : int <<R,U>>
+  * scheduled_at : datetime <<R>>
+  * status : text <<R>>
+  home_score : int
+  away_score : int
+}
+
+' ---------- Relationships ----------
+Person ||--o| Player : "is a"
+Person ||--o| Referee : "is a"
+
+Season ||--|{ Division : "is split into"
+Division ||--o{ Team : contains
+Team |o--o{ Player : "has on roster"
+
+Venue ||--|{ Court : contains
+Court ||--o{ Game : hosts
+
+Team ||--o{ Game : "plays at home"
+Team ||--o{ Game : "plays away"
+Referee |o--o{ Game : officiates
+
+Player }o--o{ Game : "records stat line\n(points, rebounds,\nassists, fouls)"
+
+note right of Court
+  Weak entity: identified by
+  venue + court_number
+  ("Court 2" at a given venue).
+end note
+
+note bottom of Game
+  Every play of a game (shots, fouls,
+  substitutions) is kept as a document
+  in MongoDB, keyed by game_id.
+end note
+@enduml

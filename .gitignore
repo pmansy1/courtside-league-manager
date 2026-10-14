@@ -1,0 +1,23 @@
+# Build output (Maven / Gradle)
+target/
+build/
+.gradle/
+
+# IDE and OS files
+.idea/
+*.iml
+.vscode/
+.DS_Store
+
+# Regenerable database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Secrets and local configuration
+.env
+*.key
+application-local.properties
+
+# Logs
+*.log
