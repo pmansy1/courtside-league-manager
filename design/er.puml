@@ -1,5 +1,7 @@
 ' Drafted with Claude (Opus 5.5, via Claudian) from design decisions made by Patrick Manswell.
-' Courtside: draft ER diagram for an adult recreational basketball league.
+' Revised for the final design with Claude Code (Opus 5.5): rosters became a many-many
+' relationship so a player can play in more than one season.
+' Courtside: final ER diagram for an adult recreational basketball league.
 ' Notation: crow's foot (information engineering); attribute marks R = required,
 ' U = unique, P = plural. Composite attributes list their parts indented beneath them.
 @startuml er
@@ -85,7 +87,7 @@ Person ||--o| Referee : "is a"
 
 Season ||--|{ Division : "is split into"
 Division ||--o{ Team : contains
-Team |o--o{ Player : "has on roster"
+Player }o--o{ Team : "plays for\n(jersey_number)"
 
 Venue ||--|{ Court : contains
 Court ||--o{ Game : hosts
@@ -100,6 +102,13 @@ note right of Court
   Weak entity: identified by
   venue + court_number
   ("Court 2" at a given venue).
+end note
+
+note right of Team
+  Teams are re-formed every season,
+  so a player can be on many teams
+  over time but only one team per
+  season (see docs/design.md).
 end note
 
 note bottom of Game

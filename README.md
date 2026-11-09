@@ -6,11 +6,9 @@ A league manager for an adult recreational basketball league: the league coordin
 
 A course project for CPSC-372 Database Fundamentals, Trinity College, Fall 2026, by Patrick Manswell.
 
-**Status:** proposal (October 18). The draft ER diagram is in place; the schema and application are not yet built.
+**Status (November 8):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)). The SQLite schema, sample data and queries are in [db/](db/) and run cleanly. The technology stack and second store are decided (below). Next up is the index with EXPLAIN and starting the Spring Boot application.
 
-## Proposal
-
-### The problem
+## The problem
 
 Adult rec leagues are usually run from a spreadsheet and a group chat. The coordinator has to answer questions that a spreadsheet handles badly: Which court is free on Thursday at 8? Has this referee already been booked that night? Who leads the Competitive division in scoring? Which teams have not played each other yet? Courtside keeps that data in one relational database and gives the coordinator a web interface to manage it.
 
@@ -29,35 +27,86 @@ Following the course guidelines, there are no logins; an "acting as" choice in t
 - Reports such as division standings, scoring leaders and referee workload
 - A play-by-play log for every game stored in MongoDB (see below)
 
-### Second store: MongoDB for the play-by-play log
+## Technology
 
-The relational database is the system of record for the league. Each game also has a play-by-play log: an append-only list of events whose shape depends on the kind of event. A shot has a shooter, a distance, a point value, whether it went in, and who assisted. A foul has the fouling player, the fouled player and the foul type. A substitution has a player coming in and a player going out. A timeout has only a team.
+Java 25 (LTS) · Spring Boot 4 with Thymeleaf templates · SQLite 3 (through the sqlite-jdbc driver) · MongoDB 8 Community Edition (through the MongoDB Java driver)
 
-In a relational table, that variety means either one wide table with many columns that are null for most rows, or one table per event type joined back together to replay a game. A document store holds each event as a document with exactly the fields it needs, and reads a game's whole log back in order with a single query on `game_id`. A vector store would not help, because there is no free text to search by meaning. Each event document stores the relational `game_id` and `player_id` keys, and deleting a game removes its log.
+Exact library versions will be pinned in `pom.xml` when the application skeleton is created (Nov 15 milestone). The reasons for each choice are in the [technical guide](docs/technical.md).
 
-This choice will be confirmed with the technology stack on November 8.
+**Why SQLite and not PostgreSQL:** the whole relational database is one file, and the JDBC driver is a normal Maven dependency. On the grading machine (only Git, Python and Java installed) that means no database server to install for the relational side. MongoDB already needs one install step, and I didn't want to add a second.
 
-### Draft ER diagram
+## Architecture
 
-![Draft ER diagram](docs/images/er.png)
+```mermaid
+flowchart LR
+    user["Coordinator / scorekeeper<br/>(web browser)"]
 
-Source: [design/er.puml](design/er.puml) (PlantUML, crow's foot notation, with zyBook attribute marks R, U and P).
+    subgraph app["Spring Boot application (Java)"]
+        ui["Web layer<br/>controllers + Thymeleaf pages"]
+        svc["Service layer<br/>validation, transactions,<br/>keeps both stores in sync"]
+        repo["Data access<br/>JDBC repositories<br/>(parameterized SQL only)"]
+        mrepo["Play-by-play repository<br/>(MongoDB driver)"]
+    end
 
-How the draft meets the design requirements:
+    sqlite[("SQLite<br/>courtside.db<br/>system of record")]
+    mongo[("MongoDB<br/>plays collection<br/>keyed by game_id")]
 
-| Requirement | Where |
-|---|---|
-| At least 8 entity types | Person, Player, Referee, Season, Division, Team, Venue, Court, Game (9) |
-| Weak entity | Court, identified by its Venue and court number |
-| Subtype | Player and Referee are subtypes of Person |
-| Composite attribute | Person.name (first, last); Venue.address (street, city, state, zip) |
-| Plural attribute | Person.phone; Player.position |
-| Many-many with its own attribute | Player records a stat line in Game (points, rebounds, assists, fouls) |
-| One-many relationships | Season to Division, Division to Team, Team to Player, Venue to Court, Court to Game, Team to Game (home and away), Referee to Game |
+    user -- "HTTP" --> ui
+    ui --> svc
+    svc --> repo
+    svc --> mrepo
+    repo -- "JDBC" --> sqlite
+    mrepo --> mongo
+```
 
-### Planned technology
+The relational database holds everything in the ER diagram and is the system of record. MongoDB only holds the play-by-play events for each game. Every event document stores the relational `game_id` (and `player_id` where there is one), and the service layer deletes a game's events when the game is deleted.
 
-Java (latest LTS) · Spring Boot web interface · relational database (SQLite or PostgreSQL, to be chosen by November 8) · MongoDB
+## Second store: MongoDB for the play-by-play log
+
+**Decided: MongoDB (document store).**
+
+Each game has a play-by-play log: an append-only list of events whose shape depends on the kind of event. A shot has a shooter, a distance, a point value, whether it went in, and who assisted. A foul has the fouling player, the fouled player and the foul type. A substitution has a player coming in and a player going out. A timeout has only a team.
+
+- **Why not a relational table:** I would need either one wide `play` table where most columns are NULL in most rows (a timeout row would leave the shooter, distance, foul type and other columns empty), or one table per event type that I'd have to UNION back together in order to replay a game. Adding a new event type, like a jump ball, would mean an ALTER TABLE.
+- **Why a document store:** each event is a document with exactly the fields it needs. A game's whole log comes back in order with one query on `game_id` sorted by sequence number, and a new event type is just a new document shape.
+- **Why not a vector store:** a vector store is for searching free text by meaning. Play-by-play events are structured data with no free text to search, so embeddings wouldn't add anything.
+
+Each event document stores the relational `game_id` and `player_id` keys, and deleting a game removes its log. More detail is in the [technical guide](docs/technical.md#second-store).
+
+## Quick start (database only, for now)
+
+The application isn't built yet. To create and query the relational database you only need the `sqlite3` command-line tool (`sudo apt install sqlite3` on Ubuntu).
+
+1. Clone the repository and change into it.
+2. Create the tables: `sqlite3 courtside.db < db/schema.sql`
+3. Load the sample data: `sqlite3 courtside.db < db/seed.sql`
+4. Run the queries: `sqlite3 -header -column courtside.db < db/queries.sql`
+
+Running `schema.sql` again drops and recreates every table, so steps 2 and 3 also reset the database. `courtside.db` is in `.gitignore` since it can always be regenerated.
+
+## Documentation
+
+- [Domain design](docs/design.md): ER diagram, glossary, tables, functional dependencies, BCNF and decompositions
+- [Technical guide](docs/technical.md): architecture, technology choices, second store, queries
+- [AI usage](docs/ai-usage.md)
+
+## Repository layout
+
+```
+├── README.md
+├── LICENSE
+├── design/er.puml          ER diagram source (PlantUML)
+├── db/
+│   ├── schema.sql          tables, constraints and the roster trigger
+│   ├── seed.sql            sample data for two seasons
+│   └── queries.sql         ten commented queries
+├── docs/
+│   ├── design.md
+│   ├── technical.md
+│   ├── ai-usage.md
+│   └── images/             rendered diagrams (screenshots later)
+└── ai-logs/                saved AI conversations
+```
 
 ## AI usage
 
