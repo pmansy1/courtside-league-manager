@@ -105,7 +105,6 @@ Running `schema.sql` again drops and recreates every table, so steps 2 and 3 als
 │   ├── technical.md
 │   ├── ai-usage.md
 │   └── images/             rendered diagrams (screenshots later)
-└── ai-logs/                saved AI conversations
 ```
 
 ## AI usage
