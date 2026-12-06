@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Teams{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Teams</h1>
+  <a class="button" href="{{ url_for('teams.create_team') }}">Add team</a>
+</div>
+
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by team name">
+  <select name="season_id">
+    <option value="">All seasons</option>
+    {% for s in seasons %}
+      <option value="{{ s.season_id }}" {% if s.season_id == season_id %}selected{% endif %}>{{ s.name }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit">Filter</button>
+</form>
+
+{% if teams %}
+<table>
+  <thead><tr><th>Team</th><th>Season</th><th>Division</th><th>Jersey</th><th>Players</th></tr></thead>
+  <tbody>
+  {% for t in teams %}
+    <tr>
+      <td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td>
+      <td>{{ t.season_name }}</td>
+      <td>{{ t.division_name }}</td>
+      <td>{{ t.jersey_color or '—' }}</td>
+      <td>{{ t.player_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No teams match that search.</p>
+{% endif %}
+{% endblock %}

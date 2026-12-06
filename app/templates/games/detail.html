@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, form_errors, delete_button %}
+{% block title %}{{ game.home_team }} vs {{ game.away_team }}{% endblock %}
+
+{% macro player_select(name, label, chosen) -%}
+  <label class="{% if errors.get(name) %}has-error{% endif %}">
+    <span>{{ label }}</span>
+    <select name="{{ name }}">
+      <option value="">Choose…</option>
+      {% for p in players %}
+        <option value="{{ p.player_id }}" {% if chosen|string == p.player_id|string %}selected{% endif %}>
+          {{ p.team_name }} · #{{ p.jersey_number }} {{ p.first_name }} {{ p.last_name }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, name) }}
+  </label>
+{%- endmacro %}
+
+{% macro name_of(player_id) -%}
+  {% set p = player_names.get(player_id) %}{% if p %}#{{ p.jersey_number }} {{ p.first_name }} {{ p.last_name }}{% else %}player {{ player_id }}{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<div class="page-head">
+  <h1>{{ game.home_team }} vs {{ game.away_team }}</h1>
+  {{ delete_button(url_for('games.delete', game_id=game.game_id), 'this game',
+                   'Its stat lines and play-by-play log are removed too.') }}
+</div>
+
+<dl class="facts">
+  <dt>When</dt><dd>{{ game.scheduled_at }} ({{ game.season_name }})</dd>
+  <dt>Where</dt><dd>{{ game.venue_name }}, court {{ game.court_number }}</dd>
+  <dt>Referee</dt><dd>{{ game.referee_name or 'Not assigned' }}</dd>
+  <dt>Status</dt><dd><span class="badge badge-{{ game.status }}">{{ game.status }}</span>
+    {% if game.status == 'final' %} {{ game.home_score }}–{{ game.away_score }}{% endif %}</dd>
+</dl>
+
+<h2 id="log">Play-by-play <small class="muted">(stored in MongoDB)</small></h2>
+{% if mongo_error %}
+  <div class="flash flash-error">{{ mongo_error }}</div>
+{% elif plays %}
+<table>
+  <thead><tr><th>#</th><th>Half</th><th>Clock</th><th>Event</th><th></th></tr></thead>
+  <tbody>
+  {% for e in plays %}
+    <tr>
+      <td>{{ e.seq }}</td><td>{{ e.half }}</td><td>{{ e.clock }}</td>
+      <td>
+        {% if e.type == 'shot' %}{{ name_of(e.player_id) }} {{ 'made' if e.made else 'missed' }} a {{ e.points }}-pointer{% if e.distance_ft is defined %} from {{ e.distance_ft }} ft{% endif %}
+        {% elif e.type == 'foul' %}{{ e.foul_type|capitalize }} foul on {{ name_of(e.player_id) }}
+        {% elif e.type == 'substitution' %}{{ name_of(e.player_in) }} in for {{ name_of(e.player_out) }}
+        {% else %}Timeout: {{ game.home_team if e.team_id == game.home_team_id else game.away_team }}{% endif %}
+      </td>
+      <td class="right">
+        <form method="post" action="{{ url_for('games.delete_play', game_id=game.game_id, seq=e.seq) }}" class="inline">
+          <button type="submit" class="secondary">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No plays recorded for this game yet.</p>
+{% endif %}
+
+{% if not mongo_error %}
+<h3>Record a play</h3>
+{{ form_errors(errors) }}
+<form method="post" action="{{ url_for('games.add_play', game_id=game.game_id) }}" class="record-form" id="play-form" novalidate>
+  <div class="row">
+    <label class="{% if errors.get('type') %}has-error{% endif %}">
+      <span>Event</span>
+      <select name="type" id="event-type">
+        {% for value, label in event_types.items() %}
+          <option value="{{ value }}" {% if form.get('type', 'shot') == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'type') }}
+    </label>
+    <label class="narrow {% if errors.get('half') %}has-error{% endif %}">
+      <span>Half</span>
+      <select name="half">
+        {% for h in [1, 2] %}<option value="{{ h }}" {% if form.get('half')|string == h|string %}selected{% endif %}>{{ h }}</option>{% endfor %}
+      </select>
+      {{ field_error(errors, 'half') }}
+    </label>
+    <label class="narrow {% if errors.get('clock') %}has-error{% endif %}">
+      <span>Clock</span>
+      <input name="clock" placeholder="12:34" value="{{ form.get('clock', '') }}">
+      {{ field_error(errors, 'clock') }}
+    </label>
+  </div>
+
+  <fieldset data-type="shot">
+    {{ player_select('player_id', 'Shooter', form.get('player_id') if form.get('type', 'shot') == 'shot' else '') }}
+    <label class="narrow {% if errors.get('points') %}has-error{% endif %}"><span>Points</span>
+      <select name="points">{% for n in [2, 3, 1] %}<option value="{{ n }}" {% if form.get('points')|string == n|string %}selected{% endif %}>{{ n }}</option>{% endfor %}</select>
+      {{ field_error(errors, 'points') }}</label>
+    <label class="narrow"><span>Result</span>
+      <select name="made"><option value="yes">Made</option><option value="no" {% if form.get('made') == 'no' %}selected{% endif %}>Missed</option></select></label>
+    <label class="narrow {% if errors.get('distance_ft') %}has-error{% endif %}"><span>Distance (ft)</span>
+      <input type="number" name="distance_ft" value="{{ form.get('distance_ft', '') }}">
+      {{ field_error(errors, 'distance_ft') }}</label>
+  </fieldset>
+
+  <fieldset data-type="foul">
+    {{ player_select('player_id', 'Player who fouled', form.get('player_id') if form.get('type') == 'foul' else '') }}
+    <label class="{% if errors.get('foul_type') %}has-error{% endif %}"><span>Foul type</span>
+      <select name="foul_type">{% for f in foul_types %}<option value="{{ f }}" {% if form.get('foul_type') == f %}selected{% endif %}>{{ f|capitalize }}</option>{% endfor %}</select>
+      {{ field_error(errors, 'foul_type') }}</label>
+  </fieldset>
+
+  <fieldset data-type="substitution">
+    {{ player_select('player_in', 'Player coming in', form.get('player_in')) }}
+    {{ player_select('player_out', 'Player going out', form.get('player_out')) }}
+  </fieldset>
+
+  <fieldset data-type="timeout">
+    <label class="{% if errors.get('team_id') %}has-error{% endif %}"><span>Team</span>
+      <select name="team_id">
+        <option value="{{ game.home_team_id }}">{{ game.home_team }}</option>
+        <option value="{{ game.away_team_id }}" {% if form.get('team_id')|string == game.away_team_id|string %}selected{% endif %}>{{ game.away_team }}</option>
+      </select>
+      {{ field_error(errors, 'team_id') }}</label>
+  </fieldset>
+
+  <div class="actions"><button type="submit">Add play</button></div>
+</form>
+
+<script>
+  // Show only the fields for the chosen event type, and disable the hidden ones so
+  // they aren't submitted (the shot and foul sections both have a player_id field).
+  (function () {
+    const select = document.getElementById("event-type");
+    function sync() {
+      document.querySelectorAll("#play-form fieldset[data-type]").forEach(function (set) {
+        const active = set.dataset.type === select.value;
+        set.hidden = !active;
+        set.disabled = !active;
+      });
+    }
+    select.addEventListener("change", sync);
+    sync();
+  })();
+</script>
+{% endif %}
+{% endblock %}

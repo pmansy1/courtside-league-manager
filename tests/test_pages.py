@@ -1,0 +1,41 @@
+"""End-to-end checks through the web pages: forms post, errors show, pages render."""
+
+
+def test_pages_render(client):
+    for url in ["/", "/teams", "/teams/6", "/teams/new", "/players", "/players/53",
+                "/players/new", "/games", "/games/20"]:
+        response = client.get(url)
+        assert response.status_code == 200, url
+
+
+def test_missing_record_is_a_404_page(client):
+    response = client.get("/teams/9999")
+    assert response.status_code == 404
+    assert b"doesn&#39;t exist" in response.data
+
+
+def test_create_team_through_the_form(client):
+    response = client.post("/teams/new", data={"name": "Swish City", "division_id": "3"}, follow_redirects=True)
+    assert b"Swish City" in response.data
+    assert b"Team added" in response.data
+
+
+def test_invalid_team_form_shows_message_not_database_error(client):
+    response = client.post("/teams/new", data={"name": "Pick and Rollers", "division_id": "2"})
+    assert response.status_code == 400
+    assert b"already a team" in response.data
+    assert b"IntegrityError" not in response.data
+
+
+def test_blocked_delete_explains_why(client):
+    response = client.post("/teams/6/delete", follow_redirects=True)
+    assert b"games" in response.data
+    assert client.get("/teams/6").status_code == 200
+
+
+def test_play_by_play_through_the_form(client, conn):
+    team_6_player = conn.execute("SELECT player_id FROM roster WHERE team_id = 6 LIMIT 1").fetchone()[0]
+    response = client.post("/games/20/plays", data={"type": "foul", "half": "2", "clock": "08:15",
+                                                    "player_id": team_6_player, "foul_type": "shooting"},
+                           follow_redirects=True)
+    assert b"shooting" in response.data

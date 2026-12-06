@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<h1>League overview</h1>
+<div class="cards">
+  <a class="card" href="{{ url_for('teams.list_teams') }}"><strong>{{ counts.teams }}</strong> teams</a>
+  <a class="card" href="{{ url_for('players.list_players') }}"><strong>{{ counts.players }}</strong> players</a>
+  <a class="card" href="{{ url_for('games.list_games', status='scheduled') }}"><strong>{{ counts.upcoming_games }}</strong> upcoming games</a>
+  <a class="card" href="{{ url_for('games.list_games', status='final') }}"><strong>{{ counts.final_games }}</strong> final games</a>
+</div>
+{% endblock %}

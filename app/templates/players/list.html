@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block title %}Players{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Players</h1>
+  <a class="button" href="{{ url_for('players.create_player') }}">Add player</a>
+</div>
+
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by name or email">
+  <button type="submit">Search</button>
+</form>
+
+{% if players %}
+<table>
+  <thead><tr><th>Name</th><th>Email</th><th>Skill (1–10)</th><th>Height</th></tr></thead>
+  <tbody>
+  {% for p in players %}
+    <tr>
+      <td><a href="{{ url_for('players.detail', person_id=p.person_id) }}">{{ p.last_name }}, {{ p.first_name }}</a></td>
+      <td>{{ p.email }}</td>
+      <td>{{ p.skill_rating or '—' }}</td>
+      <td>{% if p.height_in %}{{ p.height_in // 12 }}′{{ p.height_in % 12 }}″{% else %}—{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No players match that search.</p>
+{% endif %}
+{% endblock %}

@@ -27,3 +27,16 @@ Anthropic. (2026). Claude Code (Opus 5.5) [AI coding agent]. https://claude.com/
 - **What it produced and what I used:** drafted the design document (glossary, tables, dependencies, BCNF), the schema, seed data, queries and documentation. TODO: what I changed.
 - **Why, and what I learned:** TODO
 - **How I verified:** ran schema.sql, seed.sql and queries.sql on a fresh database myself and checked the results (e.g. standings, free courts); bad data is rejected by the constraints; worked through the closure of game's key {venue_id, court_number, scheduled_at} step by step with Claude's guidance.
+
+## Application code, interface and MongoDB
+
+Anthropic. (2026). Claude Code (Opus 5.5) [AI coding agent]. https://claude.com/claude-code
+
+- **Area:** the Flask application (`app/`), its tests (`tests/`), `requirements.txt`, and the README and technical guide updates for the switch from Spring Boot to Flask
+- **Tool and version:** Claude Code in the Claude desktop app, December 2026
+- **Model:** Claude Opus 5.5
+- **MCP or plugin tools:** Moodle MCP server (to read the project instructions); the app's built-in browser (to click through the pages)
+- **Context provided:** the project instructions, my schema, seed data and design docs, and my decision to switch to Flask; log in `ai-logs/claude-code-app.md`
+- **What it produced and what I used:** the application factory, the SQL repositories, the service layer (validation, the player transaction, delete rules, MongoDB sync), the page templates and stylesheet, and pytest tests. TODO: what I changed.
+- **Why, and what I learned:** TODO
+- **How I verified:** ran the test suite (32 tests, including the transaction rollback and the MongoDB sync on game delete) and used every form in the browser with valid and invalid input. TODO: add what I checked myself.

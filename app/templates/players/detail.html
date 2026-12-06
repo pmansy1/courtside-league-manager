@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import delete_button %}
+{% block title %}{{ player.first_name }} {{ player.last_name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ player.first_name }} {{ player.last_name }}</h1>
+  <div class="actions">
+    <a class="button" href="{{ url_for('players.edit', person_id=player.person_id) }}">Edit</a>
+    {{ delete_button(url_for('players.delete', person_id=player.person_id), 'this player',
+                     'Players on a roster or with stats cannot be deleted.') }}
+  </div>
+</div>
+
+<dl class="facts">
+  <dt>Email</dt><dd>{{ player.email }}</dd>
+  <dt>Date of birth</dt><dd>{{ player.date_of_birth }}</dd>
+  <dt>Phone</dt><dd>{{ player.phones|join(', ') or '—' }}</dd>
+  <dt>Positions</dt><dd>{% for p in player.positions %}{{ position_names[p] }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</dd>
+  <dt>Skill rating</dt><dd>{{ player.skill_rating or '—' }}</dd>
+  <dt>Height</dt><dd>{% if player.height_in %}{{ player.height_in // 12 }}′{{ player.height_in % 12 }}″{% else %}—{% endif %}</dd>
+</dl>
+
+<h2>Teams</h2>
+{% if player.teams %}
+<table>
+  <thead><tr><th>Season</th><th>Team</th><th>#</th></tr></thead>
+  <tbody>
+  {% for t in player.teams %}
+    <tr><td>{{ t.season_name }}</td>
+        <td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.name }}</a></td>
+        <td>{{ t.jersey_number }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">Free agent: not on any team.</p>
+{% endif %}
+{% endblock %}

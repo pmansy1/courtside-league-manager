@@ -21,3 +21,12 @@ application-local.properties
 
 # Logs
 *.log
+
+# Python
+.venv/
+__pycache__/
+.pytest_cache/
+instance/
+
+# Local editor/agent settings
+.claude/

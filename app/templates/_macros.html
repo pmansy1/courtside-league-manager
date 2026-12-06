@@ -1,0 +1,28 @@
+{# Shared form pieces so every screen uses the same layout and wording. #}
+
+{% macro field_error(errors, name) -%}
+  {% if errors.get(name) %}<p class="field-error">{{ errors[name] }}</p>{% endif %}
+{%- endmacro %}
+
+{% macro form_errors(errors) -%}
+  {% if errors %}
+    <div class="flash flash-error" role="alert">Please fix the highlighted fields.
+      {% if errors.get('form') %}<br>{{ errors['form'] }}{% endif %}</div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro text_input(name, label, values, errors, type='text', required=false, hint='') -%}
+  <label class="{% if errors.get(name) %}has-error{% endif %}">
+    <span>{{ label }}{% if required %} *{% endif %}</span>
+    <input type="{{ type }}" name="{{ name }}" value="{{ values.get(name) if values.get(name) is not none else '' }}">
+    {% if hint %}<small>{{ hint }}</small>{% endif %}
+    {{ field_error(errors, name) }}
+  </label>
+{%- endmacro %}
+
+{% macro delete_button(action, what, warning) -%}
+  <form method="post" action="{{ action }}" class="inline"
+        onsubmit="return confirm('Delete {{ what }}? {{ warning }}');">
+    <button type="submit" class="danger">Delete</button>
+  </form>
+{%- endmacro %}

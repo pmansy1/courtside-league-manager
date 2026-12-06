@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import text_input, field_error, form_errors %}
+{% set editing = player.get('person_id') %}
+{% block title %}{{ 'Edit player' if editing else 'Add player' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ player.get('first_name', '') ~ ' ' ~ player.get('last_name', '') if editing else 'Add player' }}</h1>
+{{ form_errors(errors) }}
+
+<form method="post" class="record-form" novalidate>
+  <fieldset>
+    <legend>Person</legend>
+    {{ text_input('first_name', 'First name', player, errors, required=true) }}
+    {{ text_input('last_name', 'Last name', player, errors, required=true) }}
+    {{ text_input('email', 'Email', player, errors, type='email', required=true) }}
+    {{ text_input('date_of_birth', 'Date of birth', player, errors, type='date', required=true) }}
+    <label class="{% if errors.get('phones') %}has-error{% endif %}">
+      <span>Phone numbers</span>
+      <textarea name="phones" rows="2">{{ player.get('phones') or '' }}</textarea>
+      <small>One per line.</small>
+      {{ field_error(errors, 'phones') }}
+    </label>
+  </fieldset>
+
+  <fieldset>
+    <legend>Player</legend>
+    {{ text_input('skill_rating', 'Skill rating', player, errors, type='number', hint='1 (beginner) to 10') }}
+    {{ text_input('height_in', 'Height (inches)', player, errors, type='number', hint='48 to 96') }}
+    <div class="checks {% if errors.get('positions') %}has-error{% endif %}">
+      <span>Positions</span>
+      {% for code in positions %}
+        <label class="check"><input type="checkbox" name="positions" value="{{ code }}"
+          {% if code in player.get('positions', []) %}checked{% endif %}> {{ position_names[code] }}</label>
+      {% endfor %}
+      {{ field_error(errors, 'positions') }}
+    </div>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit">Save player</button>
+    <a href="{{ url_for('players.detail', person_id=player.person_id) if editing else url_for('players.list_players') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

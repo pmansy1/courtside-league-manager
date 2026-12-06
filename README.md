@@ -6,7 +6,7 @@ A league manager for an adult recreational basketball league: the league coordin
 
 A course project for CPSC-372 Database Fundamentals, Trinity College, Fall 2026, by Patrick Manswell.
 
-**Status (November 8):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)). The SQLite schema, sample data and queries are in [db/](db/) and run cleanly. The technology stack and second store are decided (below). Next up is the index with EXPLAIN and starting the Spring Boot application.
+**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for teams (with roster links) and players, game viewing and deleting, and the MongoDB play-by-play log for each game. Still to come: CRUD for seasons and games, box scores (stat lines), the reports, the index with EXPLAIN, and the user guide.
 
 ## The problem
 
@@ -29,11 +29,11 @@ Following the course guidelines, there are no logins; an "acting as" choice in t
 
 ## Technology
 
-Java 25 (LTS) · Spring Boot 4 with Thymeleaf templates · SQLite 3 (through the sqlite-jdbc driver) · MongoDB 8 Community Edition (through the MongoDB Java driver)
+Python 3.12+ · Flask 3.1 with Jinja templates · SQLite 3 (Python's built-in `sqlite3` module) · MongoDB Community Edition 8 or newer, developed on 9.0 (through PyMongo 4.20)
 
-Exact library versions will be pinned in `pom.xml` when the application skeleton is created (Nov 15 milestone). The reasons for each choice are in the [technical guide](docs/technical.md).
+Library versions are pinned in [requirements.txt](requirements.txt). The reasons for each choice are in the [technical guide](docs/technical.md).
 
-**Why SQLite and not PostgreSQL:** the whole relational database is one file, and the JDBC driver is a normal Maven dependency. On the grading machine (only Git, Python and Java installed) that means no database server to install for the relational side. MongoDB already needs one install step, and I didn't want to add a second.
+**Why SQLite and not PostgreSQL:** the whole relational database is one file, and Python ships with SQLite support. On the grading machine (only Git, Python and Java installed) that means no database server to install for the relational side. MongoDB already needs one install step, and I didn't want to add a second.
 
 ## Architecture
 
@@ -41,11 +41,11 @@ Exact library versions will be pinned in `pom.xml` when the application skeleton
 flowchart LR
     user["Coordinator / scorekeeper<br/>(web browser)"]
 
-    subgraph app["Spring Boot application (Java)"]
-        ui["Web layer<br/>controllers + Thymeleaf pages"]
+    subgraph app["Flask application (Python)"]
+        ui["Web layer<br/>blueprints + Jinja pages"]
         svc["Service layer<br/>validation, transactions,<br/>keeps both stores in sync"]
-        repo["Data access<br/>JDBC repositories<br/>(parameterized SQL only)"]
-        mrepo["Play-by-play repository<br/>(MongoDB driver)"]
+        repo["Data access<br/>SQL repositories<br/>(parameterized SQL only)"]
+        mrepo["Play-by-play repository<br/>(PyMongo)"]
     end
 
     sqlite[("SQLite<br/>courtside.db<br/>system of record")]
@@ -55,7 +55,7 @@ flowchart LR
     ui --> svc
     svc --> repo
     svc --> mrepo
-    repo -- "JDBC" --> sqlite
+    repo -- "sqlite3" --> sqlite
     mrepo --> mongo
 ```
 
@@ -73,16 +73,24 @@ Each game has a play-by-play log: an append-only list of events whose shape depe
 
 Each event document stores the relational `game_id` and `player_id` keys, and deleting a game removes its log. More detail is in the [technical guide](docs/technical.md#second-store).
 
-## Quick start (database only, for now)
+## Quick start
 
-The application isn't built yet. To create and query the relational database you only need the `sqlite3` command-line tool (`sudo apt install sqlite3` on Ubuntu).
+Written for Ubuntu Linux with Git and Python 3 installed (developed on macOS).
 
 1. Clone the repository and change into it.
-2. Create the tables: `sqlite3 courtside.db < db/schema.sql`
-3. Load the sample data: `sqlite3 courtside.db < db/seed.sql`
-4. Run the queries: `sqlite3 -header -column courtside.db < db/queries.sql`
+2. Create a virtual environment and install the requirements:
+   ```
+   sudo apt install python3-venv
+   python3 -m venv .venv
+   .venv/bin/pip install -r requirements.txt
+   ```
+3. Install and start MongoDB Community Edition (8 or newer) by following MongoDB's Ubuntu guide (<https://www.mongodb.com/docs/manual/tutorial/install-mongodb-on-ubuntu/>), then `sudo systemctl start mongod`. The app expects it at `mongodb://localhost:27017`; set `COURTSIDE_MONGO_URI` to use another address. Nothing needs to be created in MongoDB: the `plays` collection and its index are made on first use.
+4. Create and seed the SQLite database: `.venv/bin/flask --app app init-db` (running it again resets the database).
+5. Run the application: `.venv/bin/flask --app app run`, then open <http://localhost:5000>.
 
-Running `schema.sql` again drops and recreates every table, so steps 2 and 3 also reset the database. `courtside.db` is in `.gitignore` since it can always be regenerated.
+Run the tests with `.venv/bin/python -m pytest`. They use a temporary database and an in-memory stand-in for MongoDB, so they don't need the server.
+
+To run the SQL files by hand instead, use the `sqlite3` tool (`sudo apt install sqlite3`): `sqlite3 courtside.db < db/schema.sql`, then `db/seed.sql`, then `sqlite3 -header -column courtside.db < db/queries.sql`. Database files are in `.gitignore` since they can always be regenerated.
 
 ## Documentation
 
@@ -100,6 +108,17 @@ Running `schema.sql` again drops and recreates every table, so steps 2 and 3 als
 │   ├── schema.sql          tables, constraints and the roster trigger
 │   ├── seed.sql            sample data for two seasons
 │   └── queries.sql         ten commented queries
+├── requirements.txt        pinned Python libraries
+├── app/
+│   ├── __init__.py         application factory (wires both stores and the pages)
+│   ├── db.py, mongo.py     connections; db.py also has the init-db command
+│   ├── validation.py       form checks that produce friendly messages
+│   ├── repositories/       SQL and MongoDB access only
+│   ├── services/           rules: validation, transactions, delete policy, sync
+│   ├── blueprints/         page routes
+│   ├── templates/          Jinja HTML
+│   └── static/style.css
+├── tests/                  pytest tests for the services and pages
 ├── docs/
 │   ├── design.md
 │   ├── technical.md

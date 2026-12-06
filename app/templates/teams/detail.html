@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, form_errors, delete_button %}
+{% block title %}{{ team.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ team.name }}</h1>
+  <div class="actions">
+    <a class="button" href="{{ url_for('teams.edit', team_id=team.team_id) }}">Edit</a>
+    {{ delete_button(url_for('teams.delete', team_id=team.team_id), 'this team',
+                     'Its roster is removed too. Teams with games cannot be deleted.') }}
+  </div>
+</div>
+
+<dl class="facts">
+  <dt>Season</dt><dd>{{ team.season_name }}</dd>
+  <dt>Division</dt><dd>{{ team.division_name }}</dd>
+  <dt>Jersey color</dt><dd>{{ team.jersey_color or '—' }}</dd>
+</dl>
+
+<h2>Roster ({{ roster|length }})</h2>
+{% if roster %}
+<table>
+  <thead><tr><th>#</th><th>Player</th><th></th></tr></thead>
+  <tbody>
+  {% for p in roster %}
+    <tr>
+      <td>{{ p.jersey_number }}</td>
+      <td><a href="{{ url_for('players.detail', person_id=p.player_id) }}">{{ p.first_name }} {{ p.last_name }}</a></td>
+      <td class="right">
+        <form method="post" action="{{ url_for('teams.remove_roster_player', team_id=team.team_id, player_id=p.player_id) }}" class="inline">
+          <button type="submit" class="secondary">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No players on this team yet.</p>
+{% endif %}
+
+<h3>Add a player to the roster</h3>
+{{ form_errors(errors) }}
+<form method="post" action="{{ url_for('teams.add_roster_player', team_id=team.team_id) }}" class="inline-form" novalidate>
+  <label class="{% if errors.get('player_id') %}has-error{% endif %}">
+    <span>Player</span>
+    <select name="player_id">
+      <option value="">Players without a team in {{ team.season_name }}…</option>
+      {% for p in available %}
+        <option value="{{ p.person_id }}">{{ p.last_name }}, {{ p.first_name }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'player_id') }}
+  </label>
+  <label class="narrow {% if errors.get('jersey_number') %}has-error{% endif %}">
+    <span>Jersey #</span>
+    <input type="number" name="jersey_number" min="0" max="99">
+    {{ field_error(errors, 'jersey_number') }}
+  </label>
+  <button type="submit">Add to roster</button>
+</form>
+{% endblock %}

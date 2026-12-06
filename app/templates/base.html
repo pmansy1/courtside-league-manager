@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} · Courtside</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('home.index') }}">🏀 Courtside</a>
+    <nav>
+      <a href="{{ url_for('teams.list_teams') }}" {% if request.blueprint == 'teams' %}class="active"{% endif %}>Teams</a>
+      <a href="{{ url_for('players.list_players') }}" {% if request.blueprint == 'players' %}class="active"{% endif %}>Players</a>
+      <a href="{{ url_for('games.list_games') }}" {% if request.blueprint == 'games' %}class="active"{% endif %}>Games</a>
+    </nav>
+  </header>
+
+  <main>
+    {% for category, message in get_flashed_messages(with_categories=true) %}
+      <div class="flash flash-{{ category }}" role="status">{{ message }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

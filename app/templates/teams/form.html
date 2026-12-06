@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% from "_macros.html" import text_input, field_error, form_errors %}
+{% set editing = team.get('team_id') %}
+{% block title %}{{ 'Edit team' if editing else 'Add team' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ team.get('name', '') if editing else 'Add team' }}</h1>
+{{ form_errors(errors) }}
+
+<form method="post" class="record-form" novalidate>
+  {{ text_input('name', 'Team name', team, errors, required=true) }}
+
+  <label class="{% if errors.get('division_id') %}has-error{% endif %}">
+    <span>Division *</span>
+    <select name="division_id">
+      <option value="">Choose a division…</option>
+      {% for d in divisions %}
+        <option value="{{ d.division_id }}" {% if team.get('division_id')|string == d.division_id|string %}selected{% endif %}>
+          {{ d.season_name }} · {{ d.division_name }}
+        </option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'division_id') }}
+  </label>
+
+  {{ text_input('jersey_color', 'Jersey color', team, errors) }}
+
+  <div class="actions">
+    <button type="submit">Save team</button>
+    <a href="{{ url_for('teams.detail', team_id=team.team_id) if editing else url_for('teams.list_teams') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}
