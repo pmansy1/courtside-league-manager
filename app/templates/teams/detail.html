@@ -47,14 +47,14 @@
     <select name="player_id">
       <option value="">Players without a team in {{ team.season_name }}…</option>
       {% for p in available %}
-        <option value="{{ p.person_id }}">{{ p.last_name }}, {{ p.first_name }}</option>
+        <option value="{{ p.person_id }}" {% if form.get('player_id') == p.person_id|string %}selected{% endif %}>{{ p.last_name }}, {{ p.first_name }}</option>
       {% endfor %}
     </select>
     {{ field_error(errors, 'player_id') }}
   </label>
   <label class="narrow {% if errors.get('jersey_number') %}has-error{% endif %}">
     <span>Jersey #</span>
-    <input type="number" name="jersey_number" min="0" max="99">
+    <input type="number" name="jersey_number" min="0" max="99" value="{{ form.get('jersey_number', '') }}">
     {{ field_error(errors, 'jersey_number') }}
   </label>
   <button type="submit">Add to roster</button>

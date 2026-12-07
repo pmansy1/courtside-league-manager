@@ -85,3 +85,12 @@ def test_report_shows_results_and_filter_errors(client):
     response = client.get("/reports/free-courts?at=not-a-time")
     assert response.status_code == 200
     assert b"real date and time" in response.data
+
+
+def test_roster_error_keeps_the_chosen_player_and_number(client):
+    response = client.post("/teams/6/roster", data={"player_id": "53", "jersey_number": "8"})
+    assert response.status_code == 400
+    html = response.get_data(as_text=True)
+    assert "already wears that jersey number" in html
+    assert 'value="53" selected' in html
+    assert 'name="jersey_number" min="0" max="99" value="8"' in html

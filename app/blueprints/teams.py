@@ -41,15 +41,20 @@ def create_team():
     return redirect(url_for("teams.detail", team_id=team_id))
 
 
+def _render_detail(conn, team, errors=None, form=None):
+    """The team page; after a roster error, `form` keeps what was entered so it can be fixed."""
+    return render_template(
+        "teams/detail.html", team=team, errors=errors or {}, form=form or {},
+        roster=service.get_roster(conn, team["team_id"]),
+        available=service.available_players(conn, team["team_id"]),
+    )
+
+
 @bp.get("/<int:team_id>")
 def detail(team_id):
     conn = get_db()
     team = found_or_404(service.get_team(conn, team_id))
-    return render_template(
-        "teams/detail.html", team=team, errors={},
-        roster=service.get_roster(conn, team_id),
-        available=service.available_players(conn, team_id),
-    )
+    return _render_detail(conn, team)
 
 
 @bp.route("/<int:team_id>/edit", methods=["GET", "POST"])
@@ -86,11 +91,7 @@ def add_roster_player(team_id):
     try:
         service.add_roster_player(conn, team_id, request.form)
     except ValidationError as error:
-        return render_template(
-            "teams/detail.html", team=team, errors=error.errors,
-            roster=service.get_roster(conn, team_id),
-            available=service.available_players(conn, team_id),
-        ), 400
+        return _render_detail(conn, team, error.errors, request.form), 400
     flash("Player added to the roster.", "success")
     return redirect(url_for("teams.detail", team_id=team_id))
 
