@@ -1,6 +1,6 @@
 # Technical guide
 
-Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the index and the box scores will be added before the final submission.
+Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the box scores will be added before the final submission.
 
 ## Architecture
 
@@ -103,7 +103,7 @@ With the defaults, each report returns the same rows as its query in `queries.sq
 
 ## Index and EXPLAIN
 
-To do for the Nov 15 milestone.
+`db/schema.sql` creates one index of its own, `idx_game_status ON game (status)`. The standings (Q3) and referee workload (Q4) reports count only final games, and the upcoming-games query (Q2) wants only scheduled ones. Without the index, SQLite reads the whole `game` table for each of them (`SCAN game`). With it, the plan becomes `SEARCH game USING INDEX idx_game_status (status=?)`: twice in Q3, once for each side of the `UNION ALL`. The full before and after plans, and the limits of an index on a column with three values, are in [db/explain.md](../db/explain.md). `tests/test_index.py` checks that the reports, as the application runs them, use the index.
 
 ## Transaction
 

@@ -11,6 +11,7 @@
 PRAGMA foreign_keys = ON;
 
 DROP TRIGGER IF EXISTS roster_one_team_per_season;
+DROP INDEX IF EXISTS idx_game_status;
 DROP TABLE IF EXISTS stat_line;
 DROP TABLE IF EXISTS game;
 DROP TABLE IF EXISTS court;
@@ -184,6 +185,12 @@ CREATE TABLE game (
     UNIQUE (venue_id, court_number, scheduled_at),  -- one game per court per time slot
     UNIQUE (referee_id, scheduled_at)               -- a referee can't work two games at once
 );
+
+-- Index for the reports that only look at final games (standings Q3, referee
+-- workload Q4) and the upcoming-games query Q2. Without it SQLite reads every game
+-- row to check its status; with it, it jumps straight to the matching rows. The
+-- query plans before and after are in db/explain.md.
+CREATE INDEX idx_game_status ON game (status);
 
 -- Many-many between player and game, with its own attributes (the box score line).
 -- Deleting a game deletes its stat lines; a player who has stats can't be deleted.

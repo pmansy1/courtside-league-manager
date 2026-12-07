@@ -6,7 +6,7 @@ A league manager for an adult recreational basketball league: the league coordin
 
 A course project for CPSC-372 Database Fundamentals, Trinity College, Fall 2026, by Patrick Manswell.
 
-**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, the MongoDB play-by-play log for each game, and four reports (standings, scoring leaders, referee workload, free courts) with filters. Still to come: box scores (stat lines), the index with EXPLAIN, and the user guide.
+**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, the MongoDB play-by-play log for each game, and four reports (standings, scoring leaders, referee workload, free courts) with filters. The index on `game.status` and its query plans before and after are in [db/explain.md](db/explain.md). Still to come: box scores (stat lines) and the user guide.
 
 ## The problem
 
@@ -105,9 +105,10 @@ To run the SQL files by hand instead, use the `sqlite3` tool (`sudo apt install 
 ├── LICENSE
 ├── design/er.puml          ER diagram source (PlantUML)
 ├── db/
-│   ├── schema.sql          tables, constraints and the roster trigger
+│   ├── schema.sql          tables, constraints, the roster trigger and the index
 │   ├── seed.sql            sample data for two seasons
-│   └── queries.sql         ten commented queries
+│   ├── queries.sql         ten commented queries
+│   └── explain.md          index query plans, before and after
 ├── requirements.txt        pinned Python libraries
 ├── app/
 │   ├── __init__.py         application factory (wires both stores and the pages)
