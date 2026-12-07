@@ -23,8 +23,11 @@
 {% block content %}
 <div class="page-head">
   <h1>{{ game.home_team }} vs {{ game.away_team }}</h1>
-  {{ delete_button(url_for('games.delete', game_id=game.game_id), 'this game',
-                   'Its stat lines and play-by-play log are removed too.') }}
+  <div class="actions">
+    <a class="button" href="{{ url_for('games.edit', game_id=game.game_id) }}">Edit</a>
+    {{ delete_button(url_for('games.delete', game_id=game.game_id), 'this game',
+                     'Its stat lines and play-by-play log are removed too.') }}
+  </div>
 </div>
 
 <dl class="facts">

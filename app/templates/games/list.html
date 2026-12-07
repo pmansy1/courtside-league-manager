@@ -1,7 +1,10 @@
 {% extends "base.html" %}
 {% block title %}Games{% endblock %}
 {% block content %}
-<div class="page-head"><h1>Games</h1></div>
+<div class="page-head">
+  <h1>Games</h1>
+  <a class="button" href="{{ url_for('games.create_game') }}">Schedule game</a>
+</div>
 
 <form method="get" class="filters">
   <select name="season_id">

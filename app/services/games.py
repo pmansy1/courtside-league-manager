@@ -1,12 +1,16 @@
-"""Game rules, including keeping the MongoDB play-by-play log in sync on delete."""
+"""Game rules: scheduling, editing, and keeping the MongoDB play-by-play log in sync."""
 
 import logging
+import sqlite3
 
 from pymongo.errors import PyMongoError
 
 from app.db import transaction
 from app.repositories import games as repo
 from app.repositories import plays as plays_repo
+from app.services.game_form import read_game_form
+from app.services.integrity import to_validation_error
+from app.validation import ValidationError
 
 log = logging.getLogger(__name__)
 
@@ -35,3 +39,35 @@ def delete_game(conn, plays_collection, game_id):
         log.error("Game %s deleted but its play log was not: %s", game_id, error)
         return "The game was deleted, but its play-by-play log couldn't be removed (MongoDB unavailable)."
     return None
+
+
+def create_game(conn, form):
+    game = read_game_form(conn, form)
+    try:
+        return repo.insert(conn, game)
+    except sqlite3.IntegrityError as error:
+        raise to_validation_error(error) from error
+
+
+def _check_team_change(conn, plays_collection, game_id, current, game):
+    """Stat lines and play-by-play events name players from the two rosters, so the
+    teams are locked once either exists. Checking MongoDB here keeps the two stores
+    consistent: no event can end up pointing at a player who isn't in the game."""
+    if (current["home_team_id"], current["away_team_id"]) == (game["home_team_id"], game["away_team_id"]):
+        return
+    if repo.count_stat_lines(conn, game_id):
+        raise ValidationError({"form": "The teams can't be changed because this game already has "
+                                       "stat lines. Delete the game and schedule a new one instead."})
+    if plays_repo.count_for_game(plays_collection, game_id):
+        raise ValidationError({"form": "The teams can't be changed because this game already has "
+                                       "play-by-play events. Remove those events first."})
+
+
+def update_game(conn, plays_collection, game_id, form):
+    current = repo.find_by_id(conn, game_id)
+    game = read_game_form(conn, form, exclude_game_id=game_id)
+    _check_team_change(conn, plays_collection, game_id, current, game)
+    try:
+        repo.update(conn, game_id, game)
+    except sqlite3.IntegrityError as error:
+        raise to_validation_error(error) from error

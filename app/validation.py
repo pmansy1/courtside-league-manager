@@ -10,6 +10,7 @@ import re
 from datetime import date, datetime
 
 EMAIL_PATTERN = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+MONEY_PATTERN = re.compile(r"^\d{1,7}(\.\d{1,2})?$")
 
 
 class ValidationError(Exception):
@@ -77,6 +78,28 @@ class FormReader:
             self.errors[field] = f"{label} can't be in the future."
             return None
         return value.isoformat()
+
+    def money(self, field, label):
+        """A dollar amount: zero or more, at most two decimal places."""
+        raw = self.text(field, label, max_length=12)
+        if raw is None:
+            return None
+        if not MONEY_PATTERN.match(raw):
+            self.errors[field] = f"{label} must be an amount in dollars, like 650 or 650.50."
+            return None
+        return float(raw)
+
+    def date_time(self, field, label):
+        """A date and time from a datetime-local input, stored as 'YYYY-MM-DD HH:MM'."""
+        raw = self.text(field, label, max_length=16)
+        if raw is None:
+            return None
+        try:
+            value = datetime.strptime(raw.replace("T", " "), "%Y-%m-%d %H:%M")
+        except ValueError:
+            self.errors[field] = f"{label} must be a real date and time."
+            return None
+        return value.strftime("%Y-%m-%d %H:%M")
 
     def choice(self, field, label, options, required=True):
         value = self._raw(field)

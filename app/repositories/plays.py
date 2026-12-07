@@ -13,6 +13,10 @@ def next_seq(collection, game_id):
     return (last["seq"] + 1) if last else 1
 
 
+def count_for_game(collection, game_id):
+    return collection.count_documents({"game_id": game_id})
+
+
 def insert(collection, event):
     collection.insert_one(dict(event))  # copy: insert_one adds _id to what it's given
 

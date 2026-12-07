@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% from "_macros.html" import field_error, form_errors, delete_button %}
+{% block title %}{{ season.name }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ season.name }}</h1>
+  <div class="actions">
+    <a class="button" href="{{ url_for('seasons.edit', season_id=season.season_id) }}">Edit</a>
+    {{ delete_button(url_for('seasons.delete', season_id=season.season_id), 'this season',
+                     'Seasons that still have divisions cannot be deleted.') }}
+  </div>
+</div>
+
+<dl class="facts">
+  <dt>Dates</dt><dd>{{ season.start_date }} to {{ season.end_date }}</dd>
+  <dt>Team fee</dt><dd>${{ '%.2f'|format(season.team_fee) }}</dd>
+  <dt>Teams</dt><dd><a href="{{ url_for('teams.list_teams', season_id=season.season_id) }}">{{ season.team_count }} teams</a></dd>
+  <dt>Games</dt><dd><a href="{{ url_for('games.list_games', season_id=season.season_id) }}">See this season's games</a></dd>
+</dl>
+
+<h2>Divisions ({{ season.divisions|length }})</h2>
+{% if season.divisions %}
+<table>
+  <thead><tr><th>Division</th><th>Skill tier</th><th>Teams</th><th></th></tr></thead>
+  <tbody>
+  {% for d in season.divisions %}
+    <tr>
+      <td>{{ d.name }}</td>
+      <td>{{ d.skill_tier }}</td>
+      <td>{{ d.team_count }}</td>
+      <td class="right">
+        <form method="post" action="{{ url_for('seasons.remove_division', season_id=season.season_id, division_id=d.division_id) }}" class="inline">
+          <button type="submit" class="secondary">Remove</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No divisions yet. Add one below before registering teams.</p>
+{% endif %}
+
+<h3>Add a division</h3>
+{{ form_errors(errors) }}
+<form method="post" action="{{ url_for('seasons.add_division', season_id=season.season_id) }}" class="inline-form" novalidate>
+  <label class="{% if errors.get('division_name') %}has-error{% endif %}">
+    <span>Division name</span>
+    <input type="text" name="name" value="{{ form.get('name', '') }}">
+    {{ field_error(errors, 'division_name') }}
+  </label>
+  <label class="{% if errors.get('skill_tier') %}has-error{% endif %}">
+    <span>Skill tier</span>
+    <select name="skill_tier">
+      <option value="">Choose…</option>
+      {% for value, label in skill_tiers.items() %}
+        <option value="{{ value }}" {% if form.get('skill_tier') == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'skill_tier') }}
+  </label>
+  <button type="submit">Add division</button>
+</form>
+{% endblock %}

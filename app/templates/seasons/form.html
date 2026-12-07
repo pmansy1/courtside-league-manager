@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% from "_macros.html" import text_input, form_errors %}
+{% set editing = season.get('season_id') %}
+{% block title %}{{ 'Edit season' if editing else 'Add season' }}{% endblock %}
+{% block content %}
+<h1>{{ 'Edit ' ~ season.get('name', '') if editing else 'Add season' }}</h1>
+{{ form_errors(errors) }}
+
+<form method="post" class="record-form" novalidate>
+  {{ text_input('name', 'Season name', season, errors, required=true, hint='For example, Winter 2027') }}
+  <div class="row">
+    {{ text_input('start_date', 'Start date', season, errors, type='date', required=true) }}
+    {{ text_input('end_date', 'End date', season, errors, type='date', required=true) }}
+  </div>
+  {{ text_input('team_fee', 'Team fee ($)', season, errors, required=true, hint='What each team pays to enter') }}
+
+  <div class="actions">
+    <button type="submit">Save season</button>
+    <a href="{{ url_for('seasons.detail', season_id=season.season_id) if editing else url_for('seasons.list_seasons') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

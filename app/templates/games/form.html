@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% from "_macros.html" import text_input, field_error, form_errors %}
+{% set editing = game.get('game_id') %}
+{% block title %}{{ 'Edit game' if editing else 'Schedule game' }}{% endblock %}
+
+{% macro team_select(name, label) -%}
+  <label class="{% if errors.get(name) %}has-error{% endif %}">
+    <span>{{ label }} *</span>
+    <select name="{{ name }}">
+      <option value="">Choose a team…</option>
+      {% for t in teams %}
+        <option value="{{ t.team_id }}" {% if game.get(name)|string == t.team_id|string %}selected{% endif %}>
+          {{ t.season_name }} · {{ t.division_name }} · {{ t.name }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, name) }}
+  </label>
+{%- endmacro %}
+
+{% block content %}
+<h1>{{ 'Edit game' if editing else 'Schedule game' }}</h1>
+{{ form_errors(errors) }}
+
+<form method="post" class="record-form" novalidate>
+  <div class="row">
+    {{ team_select('home_team_id', 'Home team') }}
+    {{ team_select('away_team_id', 'Away team') }}
+  </div>
+
+  <div class="row">
+    <label class="{% if errors.get('court') %}has-error{% endif %}">
+      <span>Court *</span>
+      <select name="court">
+        <option value="">Choose a court…</option>
+        {% for c in courts %}
+          {% set value = court_value(c.venue_id, c.court_number) %}
+          <option value="{{ value }}" {% if game.get('court') == value %}selected{% endif %}>
+            {{ c.venue_name }} · court {{ c.court_number }}{% if c.surface %} ({{ c.surface }}){% endif %}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'court') }}
+    </label>
+    {{ text_input('scheduled_at', 'Date and time', game, errors, type='datetime-local', required=true) }}
+  </div>
+
+  <label class="{% if errors.get('referee_id') %}has-error{% endif %}">
+    <span>Referee</span>
+    <select name="referee_id">
+      <option value="">Not assigned yet</option>
+      {% for r in referees %}
+        <option value="{{ r.person_id }}" {% if game.get('referee_id')|string == r.person_id|string %}selected{% endif %}>
+          {{ r.last_name }}, {{ r.first_name }} ({{ r.certification_level }})</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'referee_id') }}
+  </label>
+
+  <fieldset>
+    <legend>Result</legend>
+    <label class="{% if errors.get('status') %}has-error{% endif %}">
+      <span>Status *</span>
+      <select name="status">
+        {% for value, label in statuses.items() %}
+          <option value="{{ value }}" {% if game.get('status') == value %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+      {{ field_error(errors, 'status') }}
+    </label>
+    <label class="narrow {% if errors.get('home_score') %}has-error{% endif %}">
+      <span>Home score</span>
+      <input type="number" name="home_score" min="0" value="{{ game.get('home_score') if game.get('home_score') is not none else '' }}">
+      {{ field_error(errors, 'home_score') }}
+    </label>
+    <label class="narrow {% if errors.get('away_score') %}has-error{% endif %}">
+      <span>Away score</span>
+      <input type="number" name="away_score" min="0" value="{{ game.get('away_score') if game.get('away_score') is not none else '' }}">
+      {{ field_error(errors, 'away_score') }}
+    </label>
+    <small>Fill in the scores only when the game is final.</small>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit">Save game</button>
+    <a href="{{ url_for('games.detail', game_id=game.game_id) if editing else url_for('games.list_games') }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

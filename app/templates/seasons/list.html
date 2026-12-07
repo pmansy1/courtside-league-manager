@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}Seasons{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>Seasons</h1>
+  <a class="button" href="{{ url_for('seasons.create_season') }}">Add season</a>
+</div>
+
+<form method="get" class="filters">
+  <input type="search" name="q" value="{{ search }}" placeholder="Search by season name">
+  <button type="submit">Filter</button>
+</form>
+
+{% if seasons %}
+<table>
+  <thead><tr><th>Season</th><th>Dates</th><th>Team fee</th><th>Divisions</th><th>Teams</th></tr></thead>
+  <tbody>
+  {% for s in seasons %}
+    <tr>
+      <td><a href="{{ url_for('seasons.detail', season_id=s.season_id) }}">{{ s.name }}</a></td>
+      <td>{{ s.start_date }} to {{ s.end_date }}</td>
+      <td>${{ '%.2f'|format(s.team_fee) }}</td>
+      <td>{{ s.division_count }}</td>
+      <td>{{ s.team_count }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="empty">No seasons match that search.</p>
+{% endif %}
+{% endblock %}

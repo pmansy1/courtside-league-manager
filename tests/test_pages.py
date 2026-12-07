@@ -39,3 +39,35 @@ def test_play_by_play_through_the_form(client, conn):
                                                     "player_id": team_6_player, "foul_type": "shooting"},
                            follow_redirects=True)
     assert b"shooting" in response.data
+
+
+def test_season_and_game_pages_render(client):
+    for url in ["/seasons", "/seasons/2", "/seasons/new", "/seasons/2/edit", "/games/new", "/games/24/edit"]:
+        response = client.get(url)
+        assert response.status_code == 200, url
+
+
+def test_create_season_and_division_through_the_forms(client):
+    response = client.post("/seasons/new", data={"name": "Winter 2027", "start_date": "2027-01-07",
+                                                 "end_date": "2027-03-18", "team_fee": "725"},
+                           follow_redirects=True)
+    assert b"Season added" in response.data
+    season_url = response.request.path
+    response = client.post(season_url + "/divisions", data={"name": "Open", "skill_tier": "B"},
+                           follow_redirects=True)
+    assert b"Division added" in response.data
+
+
+def test_schedule_game_through_the_form(client):
+    response = client.post("/games/new", data={"home_team_id": "6", "away_team_id": "8", "court": "2:1",
+                                               "referee_id": "55", "scheduled_at": "2026-12-03T19:00",
+                                               "status": "scheduled"}, follow_redirects=True)
+    assert b"Game scheduled" in response.data
+    assert b"Fast Break Union" in response.data
+
+
+def test_double_booked_court_shows_message_not_database_error(client):
+    response = client.post("/games/new", data={"home_team_id": "10", "away_team_id": "11", "court": "1:1",
+                                               "scheduled_at": "2026-11-12T19:00", "status": "scheduled"})
+    assert response.status_code == 400
+    assert b"already a game on that court" in response.data

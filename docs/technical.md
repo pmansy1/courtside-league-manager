@@ -1,6 +1,6 @@
 # Technical guide
 
-Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the index, the reports and the remaining CRUD screens will be added before the final submission.
+Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the index, the reports and the box scores will be added before the final submission.
 
 ## Architecture
 
@@ -30,7 +30,11 @@ The architecture diagram is in the [README](../README.md#architecture). The appl
 | Team without games | **Cascades** to its roster rows (`ON DELETE CASCADE` on `roster.team_id`) | A roster means nothing without its team. |
 | Player on a roster or with stat lines | **Blocked** with a message | Stat lines are history; the coordinator removes them from a roster first. |
 | Player who is also a referee | The `player` row is deleted, the `person` and `referee` rows stay | The person still works games. |
+| Season with divisions | **Blocked** with a message saying how many divisions it has (`ON DELETE RESTRICT` on `division.season_id`) | The coordinator removes the divisions first, so a season is never deleted out from under its teams. |
+| Division with teams | **Blocked** with a message (`ON DELETE RESTRICT` on `team.division_id`) | The teams and their games are league history. |
 | Game | **Cascades** to its stat lines in SQLite, then deletes its play-by-play log in MongoDB | See the second store below. |
+
+**Editing a game.** Its teams can't be changed once it has stat lines (SQLite) or play-by-play events (MongoDB), because both name players from the two rosters. The check reads MongoDB before saving, so the two stores can't disagree about who played. The schedule form also refuses a time when either team already has another game, a rule the schema can't express (see known limitations).
 
 ## Second store
 
@@ -96,7 +100,7 @@ To do for the Nov 15 milestone.
 
 ## Known limitations
 
-- Not built yet: CRUD screens for seasons and games, adding and removing stat lines (box scores), the reports, and the "acting as" role switch.
+- Not built yet: adding and removing stat lines (box scores), the reports, and the "acting as" role switch. Venues, courts and referees can be chosen from lists but have no screens of their own.
 - The rule that a stat line's player must be on the home or away team's roster isn't enforced by the database yet. The application will check it, and it could also become a trigger.
-- A team can be booked in two games at the same time. Unlike courts and referees, there's no constraint for this, because a team appears in either the home or the away column. A trigger like the roster one would fix it.
+- The database doesn't stop a team from being booked into two games at the same time, because a team can appear in either the home or the away column. The schedule form checks for it (`services/game_form.py`), but a row inserted another way could break the rule. A trigger like the roster one would close that gap.
 - The ER diagram image (`docs/images/er.png`) has to be re-rendered by hand from `design/er.puml` after every change.

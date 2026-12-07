@@ -18,6 +18,10 @@ KNOWN_VIOLATIONS = [
     ("roster.team_id, roster.jersey_number", "jersey_number", "Someone on this team already wears that jersey number."),
     ("roster.team_id, roster.player_id", "player_id", "That player is already on this team."),
     ("already on a team this season", "player_id", "That player is already on a team this season."),
+    ("season.name", "name", "There's already a season with that name."),
+    ("division.season_id, division.name", "division_name", "This season already has a division with that name."),
+    ("game.venue_id, game.court_number, game.scheduled_at", "court", "There's already a game on that court at that time."),
+    ("game.referee_id, game.scheduled_at", "referee_id", "That referee is already working another game at that time."),
     ("person.email", "email", "Another person already uses that email address."),
     ("person_phone.person_id, person_phone.phone", "phones", "A phone number is listed twice."),
 ]
