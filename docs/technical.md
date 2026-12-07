@@ -1,6 +1,6 @@
 # Technical guide
 
-Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the index, the reports and the box scores will be added before the final submission.
+Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the index and the box scores will be added before the final submission.
 
 ## Architecture
 
@@ -88,7 +88,18 @@ All queries are in [db/queries.sql](../db/queries.sql), each with a comment sayi
 | Q9 | People who are both players and referees | INTERSECT |
 | Q10 | Registered players not on a Fall team | NOT IN subquery |
 
-Planned reports in the interface: standings (Q3), scoring leaders (Q7), referee workload (Q4) and free courts (Q6).
+### Reports in the interface
+
+Four queries are pages under **Reports** in the menu. The SQL lives in `app/repositories/reports.py`. Where `queries.sql` has a typed-in value, the report uses a named parameter instead, so the user can choose it in a filter. A bad filter value shows a message next to the filter rather than an error page.
+
+| Report | Query | Filters (default) | Differences from `queries.sql` |
+|---|---|---|---|
+| Division standings | Q3 | season (the latest) | `se.name = 'Fall 2026'` becomes `se.season_id = :season_id` |
+| Scoring leaders | Q7 | season (the latest), minimum games (2) | Q7 only bounds the games from below (`>= start_date`), which works for Fall because it is the latest season. For any season, the report picks that season's games between its start and end dates in a `WITH` clause, and uses the same set for the average. |
+| Referee workload | Q4 | season (all), minimum games (3) | `LIKE '2026-%'` becomes a season filter (through the home team's division), and `> 2` becomes `>= :min_games` |
+| Free courts | Q6 | date and time (the earliest scheduled game) | `'2026-11-12 20:00'` becomes `:scheduled_at` |
+
+With the defaults, each report returns the same rows as its query in `queries.sql`. `tests/test_reports.py` checks this against the seed data.
 
 ## Index and EXPLAIN
 
@@ -100,7 +111,7 @@ To do for the Nov 15 milestone.
 
 ## Known limitations
 
-- Not built yet: adding and removing stat lines (box scores), the reports, and the "acting as" role switch. Venues, courts and referees can be chosen from lists but have no screens of their own.
+- Not built yet: adding and removing stat lines (box scores), and the "acting as" role switch. Venues, courts and referees can be chosen from lists but have no screens of their own.
 - The rule that a stat line's player must be on the home or away team's roster isn't enforced by the database yet. The application will check it, and it could also become a trigger.
 - The database doesn't stop a team from being booked into two games at the same time, because a team can appear in either the home or the away column. The schedule form checks for it (`services/game_form.py`), but a row inserted another way could break the rule. A trigger like the roster one would close that gap.
 - The ER diagram image (`docs/images/er.png`) has to be re-rendered by hand from `design/er.puml` after every change.

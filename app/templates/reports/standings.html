@@ -1,0 +1,21 @@
+{% extends "reports/_report.html" %}
+{% block filters %}{{ season_select(seasons, filters.season_id) }}{% endblock %}
+{% block results %}
+  {% for division, teams in rows|groupby('division') %}
+    <h2>{{ division }}</h2>
+    <table>
+      <thead><tr><th>#</th><th>Team</th><th>W</th><th>L</th><th>Point diff</th></tr></thead>
+      <tbody>
+      {% for t in teams %}
+        <tr>
+          <td>{{ loop.index }}</td>
+          <td><a href="{{ url_for('teams.detail', team_id=t.team_id) }}">{{ t.team }}</a></td>
+          <td>{{ t.w }}</td><td>{{ t.l }}</td>
+          <td>{{ '%+d'|format(t.point_diff) }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  {% endfor %}
+{% endblock %}
+{% block empty %}No final games in this season yet.{% endblock %}

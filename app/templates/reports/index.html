@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<h1>Reports</h1>
+<div class="cards">
+  {% for name, (title, description) in reports.items() %}
+    <a class="card" href="{{ url_for('reports.' ~ name) }}">
+      <strong class="card-title">{{ title }}</strong>{{ description }}
+    </a>
+  {% endfor %}
+</div>
+{% endblock %}

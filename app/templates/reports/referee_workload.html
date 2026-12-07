@@ -1,0 +1,16 @@
+{% extends "reports/_report.html" %}
+{% block filters %}{{ season_select(seasons, filters.season_id, allow_all=true) }}{{ min_games_input(filters.min_games) }}{% endblock %}
+{% block results %}
+<table>
+  <thead><tr><th>Referee</th><th>Level</th><th>Final games</th><th>Total paid</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.referee }}</td><td>{{ r.level }}</td><td>{{ r.games }}</td>
+      <td>${{ '%.2f'|format(r.total_paid) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block empty %}No referee worked that many final games.{% endblock %}

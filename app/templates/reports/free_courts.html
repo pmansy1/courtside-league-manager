@@ -1,0 +1,20 @@
+{% extends "reports/_report.html" %}
+{% block filters %}
+  <label class="{% if errors.get('at') %}has-error{% endif %}">
+    <span>Date and time</span>
+    <input type="datetime-local" name="at" value="{{ filters.at }}">
+    {{ field_error(errors, 'at') }}
+  </label>
+{% endblock %}
+{% block results %}
+<table>
+  <thead><tr><th>Venue</th><th>Court</th><th>Surface</th></tr></thead>
+  <tbody>
+  {% for c in rows %}
+    <tr><td>{{ c.venue }}</td><td>{{ c.court_number }}</td><td>{{ c.surface or '—' }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+<p class="muted">{{ rows|length }} free at {{ filters.at|replace('T', ' ') }}. Cancelled games don't hold a court.</p>
+{% endblock %}
+{% block empty %}Every court is booked at that time.{% endblock %}

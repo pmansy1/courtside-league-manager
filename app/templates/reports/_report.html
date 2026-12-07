@@ -1,0 +1,44 @@
+{# Shared frame for every report: heading, description, filter form, filter errors. #}
+{% extends "base.html" %}
+{% from "_macros.html" import field_error %}
+{% block title %}{{ title }}{% endblock %}
+
+{% macro season_select(seasons, chosen, allow_all=false) -%}
+  <label class="{% if errors.get('season_id') %}has-error{% endif %}">
+    <span>Season</span>
+    <select name="season_id">
+      {% if allow_all %}<option value="all" {% if chosen is none %}selected{% endif %}>All seasons</option>{% endif %}
+      {% for s in seasons %}
+        <option value="{{ s.season_id }}" {% if s.season_id == chosen %}selected{% endif %}>{{ s.name }}</option>
+      {% endfor %}
+    </select>
+    {{ field_error(errors, 'season_id') }}
+  </label>
+{%- endmacro %}
+
+{% macro min_games_input(value) -%}
+  <label class="narrow {% if errors.get('min_games') %}has-error{% endif %}">
+    <span>Minimum games</span>
+    <input type="number" name="min_games" min="1" max="50" value="{{ request.args.get('min_games', value if value is not none else '') }}">
+    {{ field_error(errors, 'min_games') }}
+  </label>
+{%- endmacro %}
+
+{% block content %}
+<p class="muted"><a href="{{ url_for('reports.index') }}">Reports</a> /</p>
+<h1>{{ title }}</h1>
+<p>{{ description }}</p>
+
+<form method="get" class="inline-form" novalidate>
+  {% block filters %}{% endblock %}
+  <button type="submit">Show</button>
+</form>
+
+{% if errors %}
+  <div class="flash flash-error" role="alert">Please fix the highlighted filter.</div>
+{% elif rows %}
+  {% block results %}{% endblock %}
+{% else %}
+  <p class="empty">{% block empty %}Nothing matches those filters.{% endblock %}</p>
+{% endif %}
+{% endblock %}

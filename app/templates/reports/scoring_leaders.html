@@ -1,0 +1,17 @@
+{% extends "reports/_report.html" %}
+{% block filters %}{{ season_select(seasons, filters.season_id) }}{{ min_games_input(filters.min_games) }}{% endblock %}
+{% block results %}
+<table>
+  <thead><tr><th>#</th><th>Player</th><th>Games</th><th>Points per game</th></tr></thead>
+  <tbody>
+  {% for p in rows %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td><a href="{{ url_for('players.detail', person_id=p.player_id) }}">{{ p.player }}</a></td>
+      <td>{{ p.games }}</td><td>{{ p.ppg }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
+{% block empty %}No players are above the average with that many games.{% endblock %}

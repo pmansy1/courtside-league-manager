@@ -70,6 +70,7 @@ label.check { display: inline-flex; gap: 0.35rem; font-weight: normal; }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; }
 .card { background: var(--surface); padding: 1.25rem; border-radius: var(--radius); text-decoration: none; color: var(--text); }
 .card strong { display: block; font-size: 2rem; color: var(--accent); }
+.card strong.card-title { font-size: 1.1rem; margin-bottom: 0.3rem; }
 
 .badge { padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 0.8rem; background: #eee; }
 .badge-final { background: var(--success-bg); }

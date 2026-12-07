@@ -71,3 +71,17 @@ def test_double_booked_court_shows_message_not_database_error(client):
                                                "scheduled_at": "2026-11-12T19:00", "status": "scheduled"})
     assert response.status_code == 400
     assert b"already a game on that court" in response.data
+
+
+def test_report_pages_render(client):
+    for url in ["/reports", "/reports/standings", "/reports/standings?season_id=1", "/reports/scoring-leaders",
+                "/reports/referee-workload?min_games=1", "/reports/free-courts?at=2026-11-12T20:00"]:
+        response = client.get(url)
+        assert response.status_code == 200, url
+
+
+def test_report_shows_results_and_filter_errors(client):
+    assert b"Glass Cleaners" in client.get("/reports/standings").data
+    response = client.get("/reports/free-courts?at=not-a-time")
+    assert response.status_code == 200
+    assert b"real date and time" in response.data

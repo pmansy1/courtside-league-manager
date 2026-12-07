@@ -6,7 +6,7 @@ A league manager for an adult recreational basketball league: the league coordin
 
 A course project for CPSC-372 Database Fundamentals, Trinity College, Fall 2026, by Patrick Manswell.
 
-**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, plus the MongoDB play-by-play log for each game. Still to come: box scores (stat lines), the reports, the index with EXPLAIN, and the user guide.
+**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, the MongoDB play-by-play log for each game, and four reports (standings, scoring leaders, referee workload, free courts) with filters. Still to come: box scores (stat lines), the index with EXPLAIN, and the user guide.
 
 ## The problem
 
@@ -24,7 +24,7 @@ Following the course guidelines, there are no logins; an "acting as" choice in t
 - Full create, read, update and delete for seasons, teams, players and games, with validation messages instead of database errors
 - Rosters and schedules: choose a team, court and referee from a list rather than typing an ID
 - Box scores: add and remove a player's stat line for a game (the many-to-many link between players and games)
-- Reports such as division standings, scoring leaders and referee workload
+- Reports with filters: division standings, scoring leaders, referee workload and free courts
 - A play-by-play log for every game stored in MongoDB (see below)
 
 ## Technology

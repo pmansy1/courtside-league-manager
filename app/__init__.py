@@ -11,7 +11,7 @@ import os
 from flask import Flask, render_template
 
 from app import db, mongo
-from app.blueprints import games, home, players, seasons, teams
+from app.blueprints import games, home, players, reports, seasons, teams
 
 DEFAULT_SETTINGS = {
     "DATABASE": None,  # filled in below, inside the instance folder
@@ -38,7 +38,7 @@ def create_app(overrides=None):
     db.init_app(app)
     mongo.init_app(app)
 
-    for blueprint in (home.bp, seasons.bp, teams.bp, players.bp, games.bp):
+    for blueprint in (home.bp, seasons.bp, teams.bp, players.bp, games.bp, reports.bp):
         app.register_blueprint(blueprint)
 
     register_error_pages(app)

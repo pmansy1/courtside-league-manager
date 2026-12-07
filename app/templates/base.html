@@ -14,6 +14,7 @@
       <a href="{{ url_for('teams.list_teams') }}" {% if request.blueprint == 'teams' %}class="active"{% endif %}>Teams</a>
       <a href="{{ url_for('players.list_players') }}" {% if request.blueprint == 'players' %}class="active"{% endif %}>Players</a>
       <a href="{{ url_for('games.list_games') }}" {% if request.blueprint == 'games' %}class="active"{% endif %}>Games</a>
+      <a href="{{ url_for('reports.index') }}" {% if request.blueprint == 'reports' %}class="active"{% endif %}>Reports</a>
     </nav>
   </header>
 
