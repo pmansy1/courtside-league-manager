@@ -1,12 +1,14 @@
 # Courtside
 
-A league manager for an adult recreational basketball league: the league coordinator schedules seasons, teams, games, courts and referees, and records every player's stats and every play of every game.
+A league manager for an adult recreational basketball league: the league coordinator schedules seasons, teams, games, courts and referees, and records every play of every game.
+
+![Courtside: a team page with its roster](docs/images/team-detail.png)
 
 ## About this repository
 
 A course project for CPSC-372 Database Fundamentals, Trinity College, Fall 2026, by Patrick Manswell.
 
-**Status (December 6):** the ER diagram, glossary, tables and BCNF work are done ([docs/design.md](docs/design.md)), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, the MongoDB play-by-play log for each game, and four reports (standings, scoring leaders, referee workload, free courts) with filters. The index on `game.status` and its query plans before and after are in [db/explain.md](db/explain.md). Still to come: box scores (stat lines) and the user guide.
+**Status (December 13): complete for the course.** The ER diagram, glossary, tables and BCNF work are in [docs/design.md](docs/design.md), and the SQLite schema, sample data and queries are in [db/](db/). The Flask application has full CRUD for seasons (with their divisions), teams (with roster links), players and games, the MongoDB play-by-play log for each game, and four reports with filters. What was left out is listed under [known limitations](docs/technical.md#known-limitations).
 
 ## The problem
 
@@ -17,15 +19,17 @@ Adult rec leagues are usually run from a spreadsheet and a group chat. The coord
 - **League coordinator:** creates seasons and divisions, registers teams and players, books venues and courts, schedules games and assigns referees.
 - **Scorekeeper:** enters final scores, each player's stat line, and the play-by-play log during or after a game.
 
-Following the course guidelines, there are no logins; an "acting as" choice in the interface switches between these roles.
+Following the course guidelines, there are no logins. Both roles use the same screens; a separate "acting as" switch was planned but not built (see [known limitations](docs/technical.md#known-limitations)).
 
-### Main capabilities (planned)
+### Main capabilities
 
 - Full create, read, update and delete for seasons, teams, players and games, with validation messages instead of database errors
-- Rosters and schedules: choose a team, court and referee from a list rather than typing an ID
-- Box scores: add and remove a player's stat line for a game (the many-to-many link between players and games)
+- Rosters: add players to a team with a jersey number, and remove them (the many-to-many link between players and teams)
+- Schedules: choose a team, court and referee from a list rather than typing an ID, with checks for double-booked courts, teams and referees
 - Reports with filters: division standings, scoring leaders, referee workload and free courts
 - A play-by-play log for every game stored in MongoDB (see below)
+
+The [user guide](docs/user-guide.md) shows each of these with screenshots.
 
 ## Technology
 
@@ -75,7 +79,7 @@ Each event document stores the relational `game_id` and `player_id` keys, and de
 
 ## Quick start
 
-Written for Ubuntu Linux with Git and Python 3 installed (developed on macOS).
+Written for Ubuntu Linux with Git and Python 3 installed (developed on macOS). The [setup guide](docs/setup.md) has every command, including installing MongoDB, plus troubleshooting.
 
 1. Clone the repository and change into it.
 2. Create a virtual environment and install the requirements:
@@ -94,6 +98,8 @@ To run the SQL files by hand instead, use the `sqlite3` tool (`sudo apt install 
 
 ## Documentation
 
+- [Setup](docs/setup.md): full installation, settings and troubleshooting
+- [User guide](docs/user-guide.md): every screen, with screenshots
 - [Domain design](docs/design.md): ER diagram, glossary, tables, functional dependencies, BCNF and decompositions
 - [Technical guide](docs/technical.md): architecture, technology choices, second store, queries
 - [AI usage](docs/ai-usage.md)
@@ -121,12 +127,22 @@ To run the SQL files by hand instead, use the `sqlite3` tool (`sudo apt install 
 │   └── static/style.css
 ├── tests/                  pytest tests for the services and pages
 ├── docs/
+│   ├── setup.md
+│   ├── user-guide.md
 │   ├── design.md
 │   ├── technical.md
 │   ├── ai-usage.md
-│   └── images/             rendered diagrams (screenshots later)
+│   └── images/             ER diagram and screenshots
 └── ai-logs/                saved AI conversations
 ```
+
+## Sources
+
+- Libraries: [Flask](https://flask.palletsprojects.com/) (BSD-3-Clause), [PyMongo](https://pymongo.readthedocs.io/) (Apache 2.0), and for the tests [pytest](https://pytest.org/) (MIT) and [mongomock](https://github.com/mongomock/mongomock) (ISC). Versions are in [requirements.txt](requirements.txt).
+- Databases: [SQLite](https://sqlite.org/) (public domain) and [MongoDB Community Edition](https://www.mongodb.com/try/download/community) (SSPL).
+- The MongoDB install steps in [docs/setup.md](docs/setup.md) follow MongoDB's official guide for Ubuntu.
+- The sample data in `db/seed.sql` is made up: every name, email address and phone number is fictional.
+- The screenshots are of this application. No outside images, fonts or tutorials were used.
 
 ## AI usage
 
