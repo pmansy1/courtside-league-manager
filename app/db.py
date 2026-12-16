@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """SQLite connection handling.
 
 One connection per request, opened on first use and closed when the request ends.

@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Shared test setup: a fresh seeded SQLite file and an in-memory MongoDB per test."""
 
 import mongomock

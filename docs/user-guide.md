@@ -1,3 +1,4 @@
+<!-- Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md. -->
 # User guide
 
 This guide walks through Courtside as the league coordinator and the scorekeeper use it. It covers adding, viewing, editing and deleting each core record (seasons, teams, players and games), the roster links between players and teams, the play-by-play log stored in MongoDB, and the reports.

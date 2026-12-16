@@ -1,3 +1,4 @@
+<!-- Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md. -->
 # Setup
 
 These steps take a machine with only Git and Python 3 installed to a running copy of Courtside, with both stores created and filled with sample data. They are written for Ubuntu Linux 24.04 on x86-64. Courtside was developed on macOS, where the same commands work after installing MongoDB with Homebrew (`brew install mongodb-community`).

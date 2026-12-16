@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 from flask import Blueprint, flash, redirect, render_template, request, url_for
 from pymongo.errors import PyMongoError
 

@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """The index on game(status) from db/schema.sql: the standings and referee workload
 reports find final games through it instead of scanning the whole game table."""
 

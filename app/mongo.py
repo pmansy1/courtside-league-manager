@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """MongoDB connection for the play-by-play log (the second store).
 
 The client is created once per app. Tests swap in a mongomock client through the

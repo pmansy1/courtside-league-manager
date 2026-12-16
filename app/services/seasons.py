@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Season and division rules: validation, delete policy, and friendly errors.
 
 A season is split into divisions, and teams belong to a division. Deletes are

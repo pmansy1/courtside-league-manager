@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """SQL for teams and rosters. Parameterized queries only; no validation here."""
 
 TEAM_SELECT = """

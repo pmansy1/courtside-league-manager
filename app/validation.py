@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Form validation helpers.
 
 Each helper reads one field from a submitted form and either returns a clean

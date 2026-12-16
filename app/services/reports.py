@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Reports: read the filters from the page's query string, fall back to sensible
 defaults, and run the matching query. A bad filter value gives a message on the
 page and no rows, never an error page."""

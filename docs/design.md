@@ -1,3 +1,4 @@
+<!-- Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md. -->
 # Domain design
 
 Drafted with Claude Code (Claude Opus 5.5) from my design decisions. I worked through the functional dependencies and checked every closure myself. See [ai-usage.md](ai-usage.md).

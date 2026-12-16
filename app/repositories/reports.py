@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """SQL for the reports. Each one is a query from db/queries.sql, with the values that
 were typed into the file (the season, the time slot, the minimum game count) turned
 into named parameters so the user can choose them on the page."""

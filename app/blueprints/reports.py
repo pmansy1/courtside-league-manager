@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 from flask import Blueprint, render_template, request
 
 from app.db import get_db

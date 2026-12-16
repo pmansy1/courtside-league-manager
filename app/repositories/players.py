@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """SQL for players (the Player subtype of Person) and their plural attributes."""
 
 PLAYER_SELECT = """

@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """MongoDB access for the play-by-play log. Each document is one event in one game,
 linked to SQLite by the relational game_id (and player_id / team_id)."""
 

@@ -1,3 +1,4 @@
+<!-- Written with Claude (Opus 5.5, via Claudian) and Claude Code (Claude Opus 5.5); see docs/ai-usage.md. -->
 # Courtside
 
 A league manager for an adult recreational basketball league: the league coordinator schedules seasons, teams, games, courts and referees, and records every play of every game.

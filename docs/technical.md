@@ -1,3 +1,4 @@
+<!-- Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md. -->
 # Technical guide
 
 Drafted with Claude Code (Claude Opus 5.5) from my decisions; see [ai-usage.md](ai-usage.md). This is a work in progress: the box scores will be added before the final submission.

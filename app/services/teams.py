@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Team and roster rules: validation, delete policy, and friendly errors."""
 
 import sqlite3

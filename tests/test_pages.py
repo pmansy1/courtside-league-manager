@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """End-to-end checks through the web pages: forms post, errors show, pages render."""
 
 

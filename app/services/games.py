@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Game rules: scheduling, editing, and keeping the MongoDB play-by-play log in sync."""
 
 import logging

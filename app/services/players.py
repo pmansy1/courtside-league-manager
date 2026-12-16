@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Player rules. A player is a Person row plus a Player row, with phone numbers and
 positions in their own tables, so every save writes several tables in one
 transaction: if any step fails, none of it is kept."""

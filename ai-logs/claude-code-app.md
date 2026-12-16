@@ -1,3 +1,4 @@
+<!-- Exported with Claude Code from the session transcript; see docs/ai-usage.md. -->
 # Claude Code session: Flask application, interface and MongoDB
 
 - **Tool:** Claude Code in the Claude desktop app
@@ -45,14 +46,14 @@ Your repo has two commits: Oct 14 and Nov 8. Nothing has been pushed since Nov 8
 
 **❌ Missing:**
 
-| Piece | Weight | Status |
-|---|---|---|
-| **Application with a GUI** (CRUD for 4 core entities, many-to-many links, validation, 3 reports) | 20% | Not started. No code at all. |
-| **MongoDB second store** (play-by-play log, kept in sync with games) | 10% | Justified in the docs, but MongoDB isn't installed and nothing connects to it |
-| Index with EXPLAIN before and after | part of SQL 15% | Missing |
-| Transaction that rolls back | part of SQL 15% | Missing; it lives in the app |
-| `docs/user-guide.md`, `docs/setup.md`, screenshots | part of docs 10% | Missing |
-| `ai-logs/` folder | required | Missing, even though `ai-usage.md` links to it. Two "TODO"s are still in there. |
+| Piece                                                                                            | Weight           | Status                                                                          |
+| ------------------------------------------------------------------------------------------------ | ---------------- | ------------------------------------------------------------------------------- |
+| **Application with a GUI** (CRUD for 4 core entities, many-to-many links, validation, 3 reports) | 20%              | Not started. No code at all.                                                    |
+| **MongoDB second store** (play-by-play log, kept in sync with games)                             | 10%              | Justified in the docs, but MongoDB isn't installed and nothing connects to it   |
+| Index with EXPLAIN before and after                                                              | part of SQL 15%  | Missing                                                                         |
+| Transaction that rolls back                                                                      | part of SQL 15%  | Missing; it lives in the app                                                    |
+| `docs/user-guide.md`, `docs/setup.md`, screenshots                                               | part of docs 10% | Missing                                                                         |
+| `ai-logs/` folder                                                                                | required         | Missing, even though `ai-usage.md` links to it. Two "TODO"s are still in there. |
 
 The other 50% of the grade (design, BCNF, most of the SQL) is in good shape.
 

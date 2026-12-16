@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Turn SQLite constraint errors into messages a user can act on.
 
 Validation in the services catches most bad input first. These are the rules

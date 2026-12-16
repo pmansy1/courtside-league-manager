@@ -1,3 +1,4 @@
+<!-- Written with Claude Code (Claude Opus 5.5) from my answers. -->
 # AI Usage Documentation
 
 One entry per tool for each area of the project. Saved conversations are in [ai-logs/](../ai-logs/).

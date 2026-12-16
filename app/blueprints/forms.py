@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Small helpers shared by the page blueprints."""
 
 from flask import abort, request

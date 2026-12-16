@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Courtside: a Flask web app for an adult rec basketball league.
 
 The application factory wires the two stores (SQLite and MongoDB) and the page

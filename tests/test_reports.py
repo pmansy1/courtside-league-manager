@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 from werkzeug.datastructures import MultiDict
 
 from app.services import reports

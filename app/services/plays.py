@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Play-by-play events. Each event type has its own fields, which is why these live in
 a MongoDB document collection instead of a relational table (see docs/technical.md).
 

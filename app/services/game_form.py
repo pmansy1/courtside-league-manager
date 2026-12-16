@@ -1,3 +1,4 @@
+# Written with Claude Code (Claude Opus 5.5); see docs/ai-usage.md.
 """Reading and checking the schedule-a-game form.
 
 The database enforces the hard rules (one game per court per time slot, a referee
